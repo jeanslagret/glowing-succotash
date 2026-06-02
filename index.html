@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<title>Kodspel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+  body {
+    margin: 0;
+    font-family: "Inter", sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #e2e8f0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+.container {
+  position: relative;
+  width: 360px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  text-align: center;
+  z-index: 2;
+  overflow: hidden; /* VIKTIG */
+}
+
+
+  h1 {
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    letter-spacing: 6px;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    background: linear-gradient(90deg,#3b82f6,#06b6d4);
+    color: white;
+    transition: 0.2s;
+    box-sizing: border-box;
+  }
+
+  button:hover {
+    transform: scale(1.02);
+  }
+
+  .history {
+    margin-top: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+    text-align: left;
+  }
+
+  .entry {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .win {
+    text-align: center;
+    margin-top: 10px;
+    color: #22c55e;
+    font-weight: 600;
+  }
+
+  /* ☰ MENYKNAPP (flyttad hit) */
+  .menu-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;   /* ← viktig ändring */
+    font-size: 22px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    user-select: none;
+  }
+
+  .menu-btn:hover {
+    background: rgba(255,255,255,0.15);
+  }
+
+  /* Sidebar */
+ .sidebar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%) scale(0.8);
+
+  width: 340px;
+  height: 580px;
+
+  background: #0b1220;
+  padding: 20px;
+  border-radius: 12px;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: 0.2s ease;
+
+  z-index: 20;
+  
+
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+
+  font-size: 22px;
+  cursor: pointer;
+
+  color: white;
+  user-select: none;
+}
+body.light .close-btn {
+  color: #0f172a;
+}
+.close-btn:hover {
+  transform: scale(1.1);
+}
+.sidebar.open {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+ body.light {
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+  color: #0f172a;
+}
+
+body.light .container {
+  background: rgba(255,255,255,0.85);
+}
+
+body.light .sidebar {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.light input {
+  background: white;
+  color: #0f172a;
+}
+
+body.light .entry {
+  background: rgba(0,0,0,0.05);
+}
+  .setting {
+    margin-top: 20px;
+    text-align: left;
+  }
+
+  .setting label {
+    font-size: 14px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  input[type=range] {
+    width: 100%;
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toggle label {
+    margin: 0;
+  }
+#overlay {
+  position: fixed;
+  top: 0;4e
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0,0,0,0.65);
+   backdrop-filter: blur(3px);
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: 0.2s ease;
+
+  z-index: 10;
+}
+
+#overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+</style>
+</head>
+
+<body>
+<div id="overlay" onclick="closeMenu()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="close-btn" onclick="closeMenu()">✕</div>
+  <h3>Inställningar</h3>
+
+  <div class="setting">
+    <label>Högsta siffra: <span id="maxVal">9</span></label>
+    <input type="range" min="2" max="9" value="9" id="range">
+  </div>
+
+ <div class="setting toggle">
+  <label for="repeat">Upprepade siffror tillåtna</label>
+  <input type="checkbox" id="repeat" checked>
+</div>
+
+  <button onclick="newGame()">Nytt spel</button>
+
+  <button onclick="toggleTheme()">Byt tema</button>
+  <p><b>Så spelar du:</b></p>
+
+<ul>
+  <li>Skriv en 4-siffrig kod (1–9)</li>
+  <li>Klicka på "Gissa" eller tryck Enter</li>
+  <li>Se hur många siffror som är rätt placerade</li>
+  <li>Använd ledtrådarna för att lista ut koden</li>
+</ul>
+
+<p>
+Du kan också ändra svårighetsgrad i menyn:
+</p>
+
+<ul>
+  <li>Ändra högsta siffra (2–9)</li>
+  <li>Tillåta eller förbjuda upprepade siffror</li>
+</ul>
+</div>
+
+<div class="container">
+
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  <h1>Gissa koden</h1>
+
+  <input id="guess" maxlength="4" inputmode="numeric" placeholder="****">
+  <button onclick="submitGuess()">Gissa</button>
+
+  <div id="history" class="history"></div>
+  <div id="message"></div>
+</div>
+
+<script>
+let secret = "";
+let attempts = 0;
+
+const range = document.getElementById("range");
+const repeat = document.getElementById("repeat");
+const maxVal = document.getElementById("maxVal");
+
+range.oninput = () => {
+  maxVal.textContent = range.value;
+};
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("active");
+}
+
+function generateCode() {
+  let max = parseInt(range.value);
+  let allowRepeat = repeat.checked;
+
+  let code = [];
+
+  while (code.length < 4) {
+    let digit = Math.floor(Math.random() * max) + 1;
+
+    if (!allowRepeat && code.includes(digit)) continue;
+
+    code.push(digit);
+  }
+
+  return code.join("");
+}
+
+function checkGuess(secret, guess) {
+  let correct = 0;
+  for (let i = 0; i < 4; i++) {
+    if (secret[i] === guess[i]) correct++;
+  }
+  return correct;
+}
+
+function submitGuess() {
+  const guess = document.getElementById("guess").value;
+  if (guess.length !== 4) return;
+
+  const correct = checkGuess(secret, guess);
+  attempts++;
+
+  const history = document.getElementById("history");
+
+  const div = document.createElement("div");
+  div.className = "entry";
+  div.innerHTML = `<span>${guess}</span><span>${correct}/4</span>`;
+  history.appendChild(div);
+  history.scrollTop = history.scrollHeight
+
+  if (correct === 4) {
+    document.getElementById("message").innerHTML =
+      `<div class="win">Du vann på ${attempts} försök!</div>`;
+  }
+
+  document.getElementById("guess").value = "";
+}
+
+function newGame() {
+  secret = generateCode();
+  attempts = 0;
+  document.getElementById("history").innerHTML = "";
+  document.getElementById("message").innerHTML = "";
+  document.getElementById("sidebar").classList.remove("open");
+}
+document.getElementById("guess").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    submitGuess();
+  }
+});
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+function closeMenu() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("active");
+}
+secret = generateCode();
+</script>
+
+</body>
+</html>
